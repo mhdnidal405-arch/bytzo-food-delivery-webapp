@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bytzo Admin</title>
-<meta name="claude:search" content="Admin dashboard for Bytzo, a food delivery service. Manage orders, restaurants, menu items, delivery partners and rupee payment settings. Purple and lime theme with rounded cards, similar to a food delivery admin panel.">
+<meta name="claude:search" content="Admin dashboard for Bytzo, a food delivery service. Manage orders, restaurants, menu items, delivery partners and rupee payment settings. Purple and lime theme with rounded cards, similar to a food delivery admin panel. Also has owner and customer apps: owners manage orders, stock and bills, admins approve updates, customers see live availability.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -372,10 +372,6 @@ header .logout:hover .arr{transform:translateX(4px)}
 body:not(.locked) main{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
 
 /* ---- login screen ---- */
-@keyframes lbgMove{to{transform:translate(60px,40px) scale(1.2)}}
-#lbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
-#lbtn .ls{display:none;width:18px;height:18px;border-radius:50%;border:3px solid rgba(23,51,0,.25);border-top-color:#173300;animation:spin .7s linear infinite}
-#lbtn.busy .ls{display:block}#lbtn:disabled{opacity:.85;cursor:wait}
 /* table rows */
 tbody tr{transition:background .2s ease}
 tbody tr:hover td{background:#faf8ff}
@@ -496,18 +492,189 @@ main.wrap{position:relative;z-index:1}
 .fx .o1{background:radial-gradient(circle,rgba(132,226,43,.4),transparent 70%)}
 @media(prefers-reduced-motion:reduce){.hero::before,.hero::after,.hero h1{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.bgfx *,.panel table thead th{animation:none!important}}
+
+
+/* ---- 3-way sign-in ---- */
+.lroles{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:5px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);margin-bottom:28px}
+.lpill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#6d28d9);box-shadow:0 6px 18px rgba(109,40,217,.5);transform:translateX(calc(var(--i)*100%));transition:transform .5s cubic-bezier(.34,1.3,.64,1),background .4s,box-shadow .4s}
+.lroles[data-r=owner] .lpill{background:linear-gradient(135deg,#84e22b,#b6f25a);box-shadow:0 6px 18px rgba(132,226,43,.4)}
+.lroles[data-r=admin] .lpill{background:linear-gradient(135deg,#a78bfa,#7c3aed)}
+.lroles button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 4px;border:0;background:none;border-radius:14px;color:#b9abe0;font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:color .3s}
+.lroles button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.lroles button:hover svg{transform:scale(1.18) rotate(-6deg)}
+.lroles button[aria-selected=true]{color:#fff}
+.lroles[data-r=owner] button[aria-selected=true]{color:#173300}
+.lroles button:focus-visible{outline:2px solid #84e22b;outline-offset:1px}
+.fgrp[hidden]{display:none}
+.fgrp.swp{animation:lswap .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes lswap{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.lcard>.lroles{animation-delay:.3s}.lcard>.fgrp{animation-delay:.5s}
+.lswitch{margin-top:22px;text-align:center;font-size:15px;color:#b9abe0;min-height:20px}
+.lswitch button{position:relative;background:none;border:0;padding:0 0 0 5px;color:#c8f59a;font:inherit;font-weight:800;cursor:pointer}
+.lswitch button::after{content:"";position:absolute;left:5px;right:0;bottom:-2px;height:2px;border-radius:2px;background:#84e22b;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.lswitch button:hover::after,.lswitch button:focus-visible::after{transform:scaleX(1)}
+.lswitch.swp{animation:rise .45s both}
+.lok .btn{margin-top:14px}
+.lcard.okk .lok{pointer-events:auto}
+#lh1.swp,#lp1.swp{animation:rise .45s both}
+.lsub.re{animation:rise .6s .25s both}
+.lcard input[type=email]{width:100%;margin:0;padding:17px 16px 17px 51px;border:1.5px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.06);color:#fff;font-size:16.5px;transition:border-color .25s,box-shadow .25s,background .25s}
+.lcard input[type=tel]{width:100%;margin:0;padding:17px 16px 17px 51px;border:1.5px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.06);color:#fff;font-size:16.5px;transition:border-color .25s,box-shadow .25s,background .25s}
+.lcard label.f{margin-bottom:18px}
+
+/* ================= NEW LOGIN PAGE ================= */
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+.locked header,.locked main{display:none}
+body.locked{background:#0e0b1f;overflow:auto}
+#login{display:none;position:relative;overflow:hidden;min-height:100vh;place-items:center;padding:28px 20px;background:radial-gradient(120% 90% at 20% 0%,#2a1363 0%,#14102a 55%,#0b0818 100%)}
+.locked #login{display:grid}
+.lbg{position:absolute;inset:0;pointer-events:none}
+.lbg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:lbgMove 16s ease-in-out infinite alternate}
+.lbg .b1{width:520px;height:520px;left:-160px;top:-160px;background:#7c3aed}
+.lbg .b2{width:460px;height:460px;right:-140px;bottom:-140px;background:#5bc213;opacity:.28;animation-delay:-6s}
+.lbg .b3{width:340px;height:340px;right:30%;top:8%;background:#a78bfa;opacity:.22;animation-delay:-10s}
+@keyframes lbgMove{to{transform:translate(90px,60px) scale(1.25)}}
+.lgrid{position:absolute;inset:0;background-image:linear-gradient(rgba(167,139,250,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(167,139,250,.08) 1px,transparent 1px);background-size:52px 52px;-webkit-mask-image:radial-gradient(circle at 50% 45%,#000,transparent 72%);mask-image:radial-gradient(circle at 50% 45%,#000,transparent 72%);animation:lgrid 18s linear infinite}
+@keyframes lgrid{to{background-position:52px 52px}}
+.sp{position:absolute;left:var(--x);bottom:-20px;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff,rgba(167,139,250,.2));box-shadow:0 0 14px rgba(167,139,250,.8);opacity:0;animation:lrise var(--t) linear var(--d) infinite}
+.sp:nth-child(3n){background:radial-gradient(circle,#d9ffa8,rgba(132,226,43,.2));box-shadow:0 0 14px rgba(132,226,43,.8)}
+@keyframes lrise{0%{transform:translateY(0);opacity:0}10%{opacity:.9}90%{opacity:.7}100%{transform:translateY(-110vh) translateX(30px);opacity:0}}
+
+.lwrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,500px);gap:56px;align-items:center;width:100%;max-width:1260px}
+.lhero{color:#fff;min-width:0}
+.lhero .logo{height:66px;margin-bottom:38px;box-shadow:0 0 0 1.5px rgba(167,139,250,.55),0 0 22px rgba(139,92,246,.4);animation:logoGlow 3s ease-in-out infinite,rise .7s both}
+.lh{margin:0;font-size:clamp(36px,5vw,68px);line-height:1.08;letter-spacing:-1.6px;font-weight:800}
+.lh .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
+.lh b{display:inline-block;transform:translateY(115%);animation:lword .9s var(--d) cubic-bezier(.22,1,.36,1) forwards}
+.lh .g{background:linear-gradient(90deg,#c4b5fd,#84e22b,#c4b5fd);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:lword .9s var(--d) cubic-bezier(.22,1,.36,1) forwards,lshine 5s linear infinite}
+@keyframes lword{to{transform:none}}
+@keyframes lshine{to{background-position:-200% 0}}
+.lsub{margin:20px 0 0;max-width:520px;color:#cfc3ee;font-size:18px;line-height:1.55;opacity:0;animation:rise .8s .7s both}
+.lroute{margin-top:30px;max-width:560px;opacity:0;animation:rise .8s .85s both}
+.lroute svg{width:100%;height:auto;overflow:visible}
+.lr-base{stroke:rgba(167,139,250,.35);stroke-width:2.5;stroke-dasharray:3 9;stroke-linecap:round;animation:ldash 1.4s linear infinite}
+@keyframes ldash{to{stroke-dashoffset:-24}}
+.lr-draw{stroke:url(#lrg);stroke-width:4;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:ldraw 6s linear infinite;filter:drop-shadow(0 0 6px rgba(132,226,43,.6))}
+@keyframes ldraw{0%{stroke-dashoffset:100}92%,100%{stroke-dashoffset:0}}
+.lr-ring{fill:none;stroke:#8b5cf6;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:lping 2.4s ease-out infinite}
+.n2 .lr-ring{stroke:#84e22b;animation-delay:1.2s}
+@keyframes lping{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.lr-n text{fill:#cfc3ee;font-size:12px;font-weight:700;letter-spacing:.4px;font-family:inherit}
+.lr-halo{fill:rgba(132,226,43,.35);transform-box:fill-box;transform-origin:center;animation:lhalo 1.2s ease-in-out infinite}
+@keyframes lhalo{0%,100%{transform:scale(.8);opacity:.9}50%{transform:scale(1.35);opacity:.3}}
+.lchips{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.lchip{display:flex;align-items:center;gap:11px;padding:11px 16px 11px 13px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;animation:rise .7s both,lfloat 5s ease-in-out infinite}
+.lchip.c1{animation-delay:1s,1s}.lchip.c2{animation-delay:1.12s,2.2s}.lchip.c3{animation-delay:1.24s,3.4s}
+.lchip i{width:10px;height:10px;border-radius:50%;background:#84e22b;box-shadow:0 0 0 0 rgba(132,226,43,.7);animation:lpulse 2s ease-out infinite;flex:none}
+.lchip.c2 i{background:#a78bfa;box-shadow:0 0 0 0 rgba(167,139,250,.7)}
+.lchip b,.lchip em{font-style:normal;font-size:20px;letter-spacing:-.4px}
+.lchip small{display:block;font-size:11.5px;color:#b9abe0;font-weight:600}
+@keyframes lpulse{to{box-shadow:0 0 0 12px rgba(132,226,43,0)}}
+@keyframes lfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+.lcard{position:relative;z-index:1;isolation:isolate;width:100%;max-width:500px;justify-self:end;border-radius:28px;padding:44px 42px 38px;color:#fff;box-shadow:0 40px 90px rgba(0,0,0,.55);animation:cxPop .8s cubic-bezier(.22,1,.36,1) .15s both}
+.lcard::before{content:"";position:absolute;inset:-2px;border-radius:28px;z-index:-2;background:conic-gradient(from var(--a),transparent 0 52%,#8b5cf6 68%,#84e22b 84%,transparent 100%);animation:lspin 5s linear infinite}
+.lcard::after{content:"";position:absolute;inset:0;border-radius:26px;z-index:-1;background:linear-gradient(160deg,#1a1535,#120e29)}
+@keyframes lspin{to{--a:360deg}}
+.lcard>*{animation:rise .6s cubic-bezier(.22,1,.36,1) both}
+.lcard>.lsec{animation-delay:.3s}.lcard>.logo{animation-delay:.34s}.lcard>h1{animation-delay:.38s}.lcard>p{animation-delay:.44s}.lcard>label.f:nth-of-type(1){animation-delay:.5s}.lcard>label.f:nth-of-type(2){animation-delay:.58s}.lcard>.chk{animation-delay:.64s}.lcard>.btn{animation-delay:.7s}
+.lcard>.lok{animation:none}
+.lsec{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#c8f59a;background:rgba(132,226,43,.1);border:1px solid rgba(132,226,43,.3);padding:7px 14px;border-radius:99px;margin-bottom:22px}
+.lsec svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lcard>.logo{display:none}
+.lcard h1{margin:0 0 8px;font-size:34px;letter-spacing:-.8px;color:#fff}
+.lcard p{margin:0 0 28px;color:#b9abe0;font-size:15.5px;line-height:1.5}
+.lcard label.f{display:block;font-size:14px;font-weight:700;letter-spacing:.3px;color:#cfc3ee;margin-bottom:16px}
+.lcard .in{position:relative;display:block;margin-top:9px}
+.lcard .in svg{position:absolute;left:17px;top:50%;width:21px;height:21px;margin-top:-10.5px;fill:none;stroke:#8f84b8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.lcard .in:focus-within svg{stroke:#84e22b;transform:scale(1.15)}
+.lcard input[type=text],.lcard input[type=password]{width:100%;margin:0;padding:17px 16px 17px 51px;border:1.5px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.06);color:#fff;font-size:16.5px;transition:border-color .25s,box-shadow .25s,background .25s}
+.lcard input::placeholder{color:#8a84a3}
+.lcard input[type=text],.lcard input[type=password],.lcard input[type=email],.lcard input[type=tel]{background:#fff;color:#1b1530}
+.lcard input:focus{outline:0;border-color:#84e22b;background:rgba(255,255,255,.1);box-shadow:0 0 0 4px rgba(132,226,43,.16),0 8px 24px rgba(132,226,43,.12)}
+.lcard input:-webkit-autofill{-webkit-text-fill-color:#1b1530;box-shadow:0 0 0 40px #fff inset}
+.lcard .chk{display:flex;gap:10px;align-items:center;font-size:14.5px;color:#b9abe0;margin:-4px 0 20px;cursor:pointer}
+.lcard .chk input{accent-color:#84e22b;width:18px;height:18px}
+#lbtn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:18px;font-size:17px;font-weight:800;border-radius:16px;background:linear-gradient(135deg,#84e22b,#b6f25a);color:#173300;box-shadow:0 10px 26px rgba(132,226,43,.32);transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s}
+#lbtn::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:lshinebtn 3.2s 1.5s ease-in-out infinite}
+@keyframes lshinebtn{0%{left:-80px}45%,100%{left:120%}}
+#lbtn:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(132,226,43,.45)}
+#lbtn:active{transform:translateY(0) scale(.98)}
+#lbtn .la{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+#lbtn:hover .la{transform:translateX(5px)}
+#lbtn .ls{display:none;width:18px;height:18px;border-radius:50%;border:3px solid rgba(23,51,0,.25);border-top-color:#173300;animation:spin .7s linear infinite}
+#lbtn.busy .ls{display:block}#lbtn.busy .la{display:none}#lbtn:disabled{opacity:.9;cursor:wait}
+#lerr{min-height:20px;margin-top:16px;color:#fca5a5;font-size:14.5px;font-weight:600;text-align:center}
+#lerr:empty{display:none}#lerr.ok{color:#86efac}
+.lcard.shake{animation:shake .5s ease}
+.lhint{margin-top:14px;text-align:center;font-size:12.5px;color:#b9abe0;background:rgba(139,92,246,.16);border:1px dashed rgba(167,139,250,.4);border-radius:12px;padding:9px 10px}
+.lhint b{color:#c8f59a}
+.lok{position:absolute;inset:0;z-index:3;border-radius:26px;background:radial-gradient(circle at 50% 30%,#2a1363,#120e29);display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s}
+.lok svg{width:84px;height:84px;fill:none;stroke:#84e22b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px;filter:drop-shadow(0 0 12px rgba(132,226,43,.6))}
+.lok b{font-size:24px;letter-spacing:-.5px;color:#fff}.lok span{color:#b9abe0;font-size:14px}
+.lcard.okk .lok{opacity:1}
+.lok .cc,.lok .ck{stroke-dasharray:60;stroke-dashoffset:60}
+.lcard.okk .lok .cc{animation:draw .6s ease forwards}.lcard.okk .lok .ck{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .35s ease forwards}
+@media(max-width:980px){.lwrap{grid-template-columns:1fr;gap:0;max-width:500px}.lhero{display:none}.lcard{justify-self:center}.lcard>.logo{display:inline-flex;height:54px;margin-bottom:20px;box-shadow:0 0 0 1.5px rgba(167,139,250,.55),0 0 18px rgba(139,92,246,.4)}}
 </style>
 </head>
-<body>
+<body class="locked">
 <div class="bgfx" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="fd">🍔</span><span class="fd">🍕</span><span class="fd">🍜</span><span class="fd">🥗</span><span class="fd">🍩</span><span class="fd">🛵</span></div>
+<div id="login"><div class="lbg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><div class="lgrid"></div><span class="sp" style="--x:6%;--s:6px;--t:16s;--d:-2s"></span><span class="sp" style="--x:14%;--s:4px;--t:22s;--d:-9s"></span><span class="sp" style="--x:23%;--s:8px;--t:19s;--d:-5s"></span><span class="sp" style="--x:31%;--s:5px;--t:25s;--d:-13s"></span><span class="sp" style="--x:42%;--s:4px;--t:17s;--d:-7s"></span><span class="sp" style="--x:51%;--s:7px;--t:23s;--d:-1s"></span><span class="sp" style="--x:60%;--s:5px;--t:20s;--d:-11s"></span><span class="sp" style="--x:68%;--s:8px;--t:26s;--d:-4s"></span><span class="sp" style="--x:77%;--s:4px;--t:18s;--d:-15s"></span><span class="sp" style="--x:85%;--s:6px;--t:21s;--d:-8s"></span><span class="sp" style="--x:92%;--s:5px;--t:24s;--d:-3s"></span><span class="sp" style="--x:48%;--s:3px;--t:15s;--d:-12s"></span></div>
+<div class="lwrap">
+<section class="lhero" aria-hidden="true">
+  <div class="logo" role="img" aria-label="Bytzo"><span class="lg lg-b"></span><span class="lg lg-f"></span><span class="lg lg-t"></span></div>
+  <h2 class="lh"><span class="w"><b style="--d:.1s">Every</b></span> <span class="w"><b style="--d:.2s">order.</b></span><br><span class="w"><b class="g" style="--d:.34s">One</b></span> <span class="w"><b class="g" style="--d:.44s">dashboard.</b></span></h2>
+  <p class="lsub">Watch kitchens, riders and payments move in real time, from the first tap to the doorstep.</p>
+  <div class="lroute"><svg viewBox="0 0 480 200" fill="none">
+    <defs><linearGradient id="lrg" x1="0" x2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#84e22b"/></linearGradient></defs>
+    <path id="lrp" d="M40 156 C120 20 210 196 290 100 S410 70 440 40" class="lr-base"/>
+    <path d="M40 156 C120 20 210 196 290 100 S410 70 440 40" pathLength="100" class="lr-draw"/>
+    <g class="lr-n"><circle cx="40" cy="156" r="22" class="lr-ring"/><circle cx="40" cy="156" r="9" fill="#8b5cf6"/><text x="40" y="190" text-anchor="middle">Kitchen</text></g>
+    <g class="lr-n n2"><circle cx="440" cy="40" r="22" class="lr-ring"/><circle cx="440" cy="40" r="9" fill="#84e22b"/><text x="440" y="24" text-anchor="middle">Doorstep</text></g>
+    <g><circle r="15" class="lr-halo"/><circle r="7" fill="#fff"/><circle r="3.2" fill="#6d28d9"/><animateMotion dur="6s" repeatCount="indefinite" rotate="0"><mpath href="#lrp"/></animateMotion></g>
+  </svg></div>
+  <div class="lchips">
+    <div class="lchip c1"><i></i><span><b data-count="128">0</b><small>Live orders</small></span></div>
+    <div class="lchip c2"><i></i><span><b><em data-count="24">0</em> min</b><small>Avg. delivery</small></span></div>
+    <div class="lchip c3"><i></i><span><b data-count="36">0</b><small>Riders online</small></span></div>
+  </div>
+</section>
+<form class="lcard" id="lf" autocomplete="on" novalidate>
+  <div class="lok" aria-hidden="false"><svg viewBox="0 0 24 24"><circle class="cc" cx="12" cy="12" r="9"/><path class="ck" d="M7.5 12.5l3 3 6-6.5"/></svg><b>Welcome back!</b><span>Opening your dashboard…</span><button type="button" class="btn ghost" id="lokBack" hidden>Back to sign in</button></div>
+  <div class="lsec"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Secure sign-in</div>
+  <div class="logo" role="img" aria-label="Bytzo"><span class="lg lg-b"></span><span class="lg lg-f"></span><span class="lg lg-t"></span></div>
+  <div class="lroles" role="tablist" aria-label="Sign in as" data-r="customer" style="--i:0"><span class="lpill"></span>
+    <button type="button" role="tab" data-role="customer" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Customer</button>
+    <button type="button" role="tab" data-role="owner" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 10l1.5-5h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5 12v8h14v-8"/></svg>Owner</button>
+    <button type="button" role="tab" data-role="admin" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Admin</button></div>
+  <h1 id="lh1">Welcome back</h1><p id="lp1">Sign in to order from your favourite restaurants.</p>
+  <div class="fgrp" id="pLogin">
+    <label class="f"><span id="luT">Email or phone</span><span class="in"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input type="text" id="lu" autocomplete="username" placeholder="Email or phone number"></span></label>
+    <label class="f"><span>Password</span><span class="in"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input type="password" id="lp" autocomplete="current-password" placeholder="Enter password"></span></label>
+    <label class="chk"><input type="checkbox" id="show"> Show password</label>
+  </div>
+  <div class="fgrp" id="pReg" hidden>
+    <label class="f"><span>Full name</span><span class="in"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input type="text" id="rn" autocomplete="name" placeholder="Your full name"></span></label>
+    <label class="f"><span>Email</span><span class="in"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input type="email" id="re" autocomplete="email" placeholder="you@example.com"></span></label>
+    <label class="f"><span>Phone number</span><span class="in"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><input type="tel" id="rph" autocomplete="tel" inputmode="numeric" placeholder="10-digit mobile number"></span></label>
+    <label class="f"><span>Create password</span><span class="in"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input type="password" id="rpw" autocomplete="new-password" placeholder="At least 6 characters"></span></label>
+    <label class="chk"><input type="checkbox" id="showR"> Show password</label>
+  </div>
+  <button class="btn lime" type="submit" id="lbtn"><span class="lt">Sign in</span><svg class="la" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="ls" aria-hidden="true"></span></button>
+  <div id="lerr" role="alert"></div>
+  <div class="lswitch" id="lsw"></div>
+  <div class="lhint" id="lhint" hidden>Demo login: <b>admin</b> / <b>Bytzo@2026</b></div>
+</form></div></div>
 <header><div class="wrap">
   <div class="bar">
     <div class="logo" role="img" aria-label="Bytzo"><span class="lg lg-b"></span><span class="lg lg-f"></span><span class="lg lg-t"></span></div><span class="tag">ADMIN</span>
     <nav id="nav" aria-label="Admin sections"></nav>
   </div>
-  <div class="who"><span class="pill">TEST MODE</span><span style="flex:1"></span>
+  <div class="who"><span style="flex:1"></span>
     <span class="whobox"><span class="avatar">AD</span>Admin (Signed in)</span><div class="nt-tools"><button class="btn sm ghost" id="ntTest" type="button" title="Simulate an incoming customer order">+ Test order</button><button class="nt-ic" id="ntSnd" type="button" aria-label="Sound on" aria-pressed="true" title="Notification sound">🔊</button><button class="bell" id="bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="ntp"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><b id="bellN" hidden>0</b></button>
-      <div class="ntp" id="ntp" hidden><div class="ntp-h"><b>Notifications</b><button type="button" id="ntClr" class="nt-link">Clear all</button></div><div id="ntList"></div></div></div></div>
+      <div class="ntp" id="ntp" hidden><div class="ntp-h"><b>Notifications</b><button type="button" id="ntClr" class="nt-link">Clear all</button></div><div id="ntList"></div></div></div>
+    <button class="btn sm logout" id="out" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path class="arr" d="M16 17l5-5-5-5M21 12H9"/></svg>Log out</button></div>
 </div></header>
 
 <main class="wrap">
@@ -644,7 +811,9 @@ const TABS={
   Menu:["Manage Menu Items","Add dishes and switch items on or off in the customer app."],
   Delivery:["Delivery Partners","Assign orders to riders and follow them live on the tracking map."],
   Payments:["Payment Methods","Control which payment methods are offered at checkout. All amounts are in Indian rupees (₹)."],
-  Customers:["Customers","Customer records built from current orders."]
+  Customers:["Customers","Customer records built from current orders."],
+  Requests:["Owner Requests","Approve stock and menu updates from owners. Approved changes go live on the customer home page."],
+  Payouts:["Owner Payouts","Restaurant owners request their pending payments here. Mark each one as paid once you have paid the restaurant."]
 };
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2200)}
 
@@ -920,7 +1089,7 @@ function render(){
   $("#title").textContent=t;$("#sub").textContent=s;
   $("#seg").style.display=state.tab==="Orders"?"flex":"none";
   renderNav();renderStats();moveInd();
-  $("#view").innerHTML={Orders:ordersView,Delivery:deliveryView,Restaurants:restaurantsView,Menu:menuView,Payments:paymentsView,Customers:customersView}[state.tab]();
+  $("#view").innerHTML={Orders:ordersView,Delivery:deliveryView,Restaurants:restaurantsView,Menu:menuView,Payments:paymentsView,Customers:customersView,Requests:()=>window.reqView(),Payouts:()=>window.payView()}[state.tab]();
   if(state.lastTab!==state.tab){state.lastTab=state.tab;const v=$("#view");v.classList.remove("swap");void v.offsetWidth;v.classList.add("swap")}
 }
 
@@ -1011,12 +1180,131 @@ setInterval(()=>{
   if(inf)inf.innerHTML=demoInfo(cur);
 },1000);
 setInterval(syncRiders,TRACKING.pollMs);syncRiders();
+/* ---------- SIGN-IN: Customer / Owner / Admin ----------
+   DEMO GATE. Passwords are stored only as SHA-256 hashes, and customer accounts are kept in this browser (localStorage).
+   Before going live, move sign-in and registration to your backend (Firebase Auth, Supabase Auth, or your own API).
+   After a successful sign-in the page saves { role, name, email, phone } in sessionStorage under "bz_session" so your
+   other pages can read who is signed in, then sends the person to ROUTES[role].
+   ROUTES: put the address of your pages here, e.g. customer:"index.html", owner:"owner-dashboard.html".
+   Admin opens the dashboard on this same page, so leave admin empty.
+   Demo owner login: owner / Owner@2026    Demo customer login: customer@bytzo.com / Customer@2026 */
+const AUTH={enabled:true,user:"admin",hash:"f1bd9724462fee55fd575209add42ff53987c4f22c61557d236b6e394afcb0ba"};
+const OWNER={user:"owner",name:"Restaurant Owner",hash:"018ec9b448f93bc8a5a3c82c3b784c1d0c46f4d4bfb094fc2bc4684bc96a96e4"};
+const DEMO_CUSTOMER={name:"Demo Customer",email:"customer@bytzo.com",phone:"9000000000",hash:"5f2edaef9cd3d13dd09863971c32395b6a792b43209a62a0e18d7867af9d9318"};
+const ROUTES={customer:"",owner:"",admin:""};
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function authed(){try{return sessionStorage.getItem("bz_admin")==="1"}catch(e){return false}}
+let inited=false;
+function setAuth(v){try{if(v)sessionStorage.setItem("bz_admin","1");else{sessionStorage.removeItem("bz_admin");if(inited)sessionStorage.removeItem("bz_session")}}catch(e){}document.body.classList.toggle("locked",!v);if(!v&&inited)setRole("admin")}
+const accounts={get(){try{return JSON.parse(localStorage.getItem("bz_customers")||"[]")}catch(e){return[]}},set(a){try{localStorage.setItem("bz_customers",JSON.stringify(a))}catch(e){}}};
+const HERO={
+  customer:{a:["Hungry?"],b:["Dinner\u2019s","on","its","way."],sub:"Order from your favourite kitchens and follow your rider live, right to your door."},
+  owner:{a:["Your","kitchen."],b:["Your","numbers."],sub:"Accept orders, update your menu and watch your earnings grow, all from one place."},
+  admin:{a:["Every","order."],b:["One","dashboard."],sub:"Watch kitchens, riders and payments move in real time, from the first tap to the doorstep."}};
+const COPY={
+  customer:{h:"Welcome back",p:"Sign in to order from your favourite restaurants.",u:"Email or phone",ph:"Email or phone number"},
+  owner:{h:"Owner sign-in",p:"Sign in to manage your restaurant, menu and incoming orders.",u:"Username",ph:"Enter username"},
+  admin:{h:"Admin sign-in",p:"Sign in to manage orders, restaurants, menu and delivery partners.",u:"Username",ph:"Enter username"}};
+let role="customer",mode="login",fails=0,lockUntil=0;
+function restart(el,c){if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
+function renderHero(){
+  const H=HERO[role];let d=.1;const w=(t,g)=>{const x=`<span class="w"><b${g?' class="g"':''} style="--d:${d.toFixed(2)}s">${t}</b></span>`;d+=.1;return x};
+  $(".lh").innerHTML=H.a.map(t=>w(t,0)).join(" ")+"<br>"+H.b.map(t=>w(t,1)).join(" ");
+  $(".lsub").textContent=H.sub;restart($(".lsub"),"re")}
+function ui(anim){
+  const R=$(".lroles"),reg=mode==="register",C=COPY[role];
+  R.dataset.r=role;$(".lchip.c1").style.display=role==="customer"?"none":"";R.style.setProperty("--i",["customer","owner","admin"].indexOf(role));
+  R.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.role===role)));
+  $("#pLogin").hidden=reg;$("#pReg").hidden=!reg;
+  $("#lh1").textContent=reg?"Create your account":C.h;
+  $("#lp1").textContent=reg?"Join Bytzo to order from local restaurants in minutes.":C.p;
+  $("#luT").textContent=C.u;$("#lu").placeholder=C.ph;$("#lu").value="";$("#lp").value="";
+  $("#lbtn .lt").textContent=reg?"Create account":"Sign in";
+  $("#lsw").innerHTML=role==="customer"?(reg?'Already registered?<button type="button" data-go="login">Sign in</button>':'New to Bytzo?<button type="button" data-go="register">Create an account</button>'):role==="owner"?"Restaurant partners are onboarded by the Bytzo team.":"Admin access is limited to authorised Bytzo staff.";
+  const e=$("#lerr");e.className="";e.textContent="";
+  if(anim){[$("#pLogin"),$("#pReg"),$("#lsw"),$("#lh1"),$("#lp1")].forEach(x=>restart(x,"swp"));renderHero()}}
+function setRole(r,m){role=r;mode=(r==="customer"&&m==="register")?"register":"login";ui(true)}
+$(".lroles").addEventListener("click",e=>{const b=e.target.closest("[data-role]");if(b&&b.dataset.role!==role)setRole(b.dataset.role)});
+$("#lsw").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){mode=b.dataset.go;ui(true);const f=$(mode==="register"?"#rn":"#lu");if(f)f.focus()}});
+document.addEventListener("change",e=>{if(e.target.id==="show")$("#lp").type=e.target.checked?"text":"password";if(e.target.id==="showR")$("#rpw").type=e.target.checked?"text":"password"});
+function saveSession(o){try{sessionStorage.setItem("bz_session",JSON.stringify(Object.assign({at:Date.now()},o)))}catch(e){}}
+function success(user,kind){
+  const card=$("#lf"),first=(user.name||"").split(" ")[0]||"there",b=card.querySelector(".lok b"),s=card.querySelector(".lok span"),back=$("#lokBack");
+  saveSession({role:user.role,name:user.name,email:user.email||"",phone:user.phone||""});
+  back.hidden=true;
+  b.textContent=kind==="register"?"Account created!":user.role==="customer"?"Welcome, "+first+"!":"Welcome back!";
+  s.textContent=user.role==="admin"?"Opening your dashboard\u2026":user.role==="owner"?"Opening your owner dashboard\u2026":"Taking you to the Bytzo home page\u2026";
+  $("#lp").value="";$("#rpw").value="";card.classList.add("okk");
+  setTimeout(()=>{
+    if(user.role==="admin"){card.classList.remove("okk");setAuth(true);render();return}
+    if(window.openApp){card.classList.remove("okk");window.openApp(user);return}
+    const url=ROUTES[user.role];if(url){location.href=url;return}
+    b.textContent="You\u2019re signed in";s.textContent="The "+(user.role==="owner"?"owner dashboard":"customer home page")+" isn\u2019t connected yet.";back.hidden=false;back.focus()},1300)}
+$("#lokBack").addEventListener("click",()=>{$("#lf").classList.remove("okk");try{sessionStorage.removeItem("bz_session")}catch(e){}mode="login";ui(true)});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+document.head.appendChild(Object.assign(document.createElement("style"),{textContent:".otp{display:flex;gap:8px;justify-content:center;margin:16px 0 6px}.otp input{width:44px;height:52px;text-align:center;font-size:22px;font-weight:800;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:0}.otp input:focus{outline:0;border-color:var(--lime);box-shadow:0 0 0 4px rgba(132,226,43,.25)}"}));
+function askOtp(ph){return new Promise(res=>{
+ const gen=()=>String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);let code=gen(),exp=Date.now()+300000,tries=0,left=0,tm;
+ const ov=document.createElement("div");ov.className="cx-ov";ov.style.zIndex=10050;
+ ov.innerHTML=`<div class="cx-box" role="dialog" aria-modal="true" aria-labelledby="otT"><h3 id="otT">Verify your mobile number</h3><p>Enter the 6-digit code sent to +91 ${ph.slice(0,2)}xxxxx${ph.slice(-3)}.</p><div class="otp">${'<input inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit">'.repeat(6)}</div><p id="otE" style="color:var(--bad);min-height:20px;margin:0;font-size:14px" role="alert"></p><p style="background:var(--lime-soft);color:#173300;border-radius:10px;padding:8px 12px;font-size:13px;margin:8px 0">Demo mode: no SMS is sent. Your code is <b id="otC"></b></p><div class="cx-acts"><button class="btn ghost" type="button" id="otX">Cancel</button><button class="btn ghost" type="button" id="otR">Resend</button><button class="btn" type="button" id="otV">Verify</button></div></div>`;
+ document.body.appendChild(ov);const ins=[...ov.querySelectorAll(".otp input")],E=ov.querySelector("#otE"),C=ov.querySelector("#otC"),R=ov.querySelector("#otR"),V=ov.querySelector("#otV");
+ C.textContent=code;
+ const done=v=>{clearInterval(tm);ov.remove();res(v)};
+ const cool=()=>{left=30;R.disabled=true;R.textContent="Resend in 30s";clearInterval(tm);tm=setInterval(()=>{left--;R.textContent=left>0?"Resend in "+left+"s":"Resend";if(left<=0){R.disabled=false;clearInterval(tm)}},1000)};
+ cool();ins[0].focus();
+ ins.forEach((el,i)=>{el.addEventListener("input",()=>{el.value=el.value.replace(/\D/g,"").slice(-1);if(el.value&&i<5)ins[i+1].focus();if(ins.every(x=>x.value))V.click()});
+  el.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!el.value&&i>0)ins[i-1].focus()});
+  el.addEventListener("paste",e=>{const t=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);if(!t)return;e.preventDefault();[...t].forEach((d,k)=>ins[k].value=d);ins[Math.min(t.length,5)].focus();if(t.length===6)V.click()})});
+ R.onclick=()=>{code=gen();C.textContent=code;exp=Date.now()+300000;tries=0;E.textContent="A new code has been sent.";ins.forEach(x=>x.value="");ins[0].focus();cool()};
+ V.onclick=()=>{const v=ins.map(x=>x.value).join("");if(v.length<6){E.textContent="Enter all 6 digits.";return}
+  if(Date.now()>exp){E.textContent="Code expired. Tap Resend.";return}
+  if(v===code)return done(true);
+  tries++;ins.forEach(x=>x.value="");ins[0].focus();if(tries>=5){code="";E.textContent="Too many wrong attempts. Tap Resend for a new code.";return}E.textContent="Wrong code. "+(5-tries)+" tries left."};
+ ov.querySelector("#otX").onclick=()=>done(false);
+ ov.addEventListener("keydown",e=>{if(e.key==="Escape")done(false)})})}
+$("#lf").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const err=$("#lerr"),card=$("#lf"),btn=$("#lbtn"),now=Date.now();err.className="";
+  const bad=m=>{err.textContent=m;card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake")};
+  const busy=v=>{btn.classList.toggle("busy",v);btn.disabled=v};
+  if(!window.crypto||!crypto.subtle){bad("Open this page over https or localhost to sign in.");return}
+  if(now<lockUntil){bad("Too many attempts. Try again in "+Math.ceil((lockUntil-now)/1000)+" seconds.");return}
+  if(mode==="register"){
+    const n=$("#rn").value.trim().replace(/\s+/g," "),em=$("#re").value.trim().toLowerCase(),ph=$("#rph").value.replace(/\D/g,"").slice(-10),pw=$("#rpw").value;
+    if(n.length<2){bad("Please enter your full name.");$("#rn").focus();return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){bad("Enter a valid email address.");$("#re").focus();return}
+    if(!/^[6-9]\d{9}$/.test(ph)){bad("Enter a valid 10-digit mobile number.");$("#rph").focus();return}
+    if(pw.length<6){bad("Password must be at least 6 characters.");$("#rpw").focus();return}
+    const all=[DEMO_CUSTOMER,...accounts.get()];
+    if(all.some(x=>x.email===em)){bad("An account with this email already exists. Try signing in.");return}
+    if(all.some(x=>x.phone===ph)){bad("An account with this number already exists. Try signing in.");return}
+    if(!(await askOtp(ph)))return;if(!await window.verifyOtp(em,ph))return;
+    busy(true);await wait(800);const hash=await sha(pw);
+    const list=accounts.get();list.push({name:n,email:em,phone:ph,hash,at:Date.now()});accounts.set(list);busy(false);
+    ["#rn","#re","#rph"].forEach(i=>$(i).value="");
+    success({role:"customer",name:n,email:em,phone:ph},"register");return}
+  const u=$("#lu").value.trim(),p=$("#lp").value;
+  if(!u||!p){bad(role==="customer"?"Enter your email or phone and your password.":"Enter your username and password.");return}
+  busy(true);await wait(700);const h=await sha(p);let user=null;
+  if(role==="admin"){if(u.toLowerCase()===AUTH.user&&h===AUTH.hash)user={role:"admin",name:"Admin"}}
+  else if(role==="owner"){const ow=OWNERS.find(x=>x.u===u.toLowerCase()&&x.h===h);if(ow)user={role:"owner",name:ow.r+" Owner",rest:ow.r}}
+  else{const id=u.toLowerCase(),dg=id.replace(/\D/g,"").slice(-10);
+    const c=[DEMO_CUSTOMER,...accounts.get()].find(x=>(id.includes("@")?x.email===id:x.phone===dg)&&x.hash===h);
+    if(c)user={role:"customer",name:c.name,email:c.email,phone:c.phone}}
+  busy(false);
+  if(user){fails=0;err.textContent="";success(user,"login")}
+  else{fails++;if(fails>=5){lockUntil=Date.now()+30000;fails=0;bad("Too many attempts. Try again in 30 seconds.")}else bad(role==="customer"?"We couldn\u2019t find an account with those details.":"Incorrect username or password.")}
+});
+{const h=(location.hash||"").slice(1);setRole(["customer","owner","admin"].includes(h)?h:"customer")}
+/* login count-up */
+document.querySelectorAll("#login [data-count]").forEach(el=>{const t=+el.dataset.count,s0=performance.now();(function f(n){const p=Math.max(0,Math.min(1,(n-s0-1100)/1500));el.textContent=Math.round(t*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(s0)});
 /* ---------- ABOUT US (placeholder text: replace with your own) ---------- */
 const ABOUT={
   who:"Bytzo is a food delivery service that brings meals from local restaurants to your door, fast and fresh.",
   what:"We connect customers, restaurants and delivery partners on one platform, with live tracking from the kitchen to the doorstep.",
   contact:["support@bytzo.example","+91 90000 00000"]
 };
+setAuth(!AUTH.enabled||authed());inited=true;
 render();
 </script>
 
@@ -1070,5 +1358,175 @@ render();
 })();
 </script>
 
+<script>
+/* ---------- LOG OUT ---------- */
+(function(){
+  if(!AUTH.enabled)$("#lhint").hidden=false;
+  function finish(){
+    const st=$("#ntStack");if(st)st.innerHTML="";const pn=$("#ntp");if(pn)pn.hidden=true;
+    const by=document.createElement("div");by.className="bye";by.setAttribute("role","status");
+    by.innerHTML='<div><div class="ring"></div><b>Logging you out\u2026</b><span>See you soon!</span></div>';document.body.appendChild(by);
+    setTimeout(()=>{setAuth(false);window.scrollTo(0,0);const e=$("#lerr");e.className="ok";e.textContent="You have been logged out.";by.classList.add("out");setTimeout(()=>{by.remove();$("#lu").focus()},480)},1100)}
+  $("#out").addEventListener("click",()=>{
+    const ov=document.createElement("div");ov.className="cx-ov";
+    ov.innerHTML='<div class="cx-box" role="dialog" aria-modal="true" aria-labelledby="loT"><h3 id="loT">Log out of Bytzo Admin?</h3><p>You will need to sign in again to manage orders, restaurants and delivery partners.</p><div class="cx-acts"><button class="btn ghost" type="button" id="loN">Stay signed in</button><button class="btn" type="button" id="loY" style="background:var(--bad)">Log out</button></div></div>';
+    document.body.appendChild(ov);const close=()=>{ov.remove();document.removeEventListener("keydown",k)};
+    const k=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",k);
+    ov.addEventListener("click",e=>{if(e.target===ov)close()});
+    ov.querySelector("#loN").onclick=close;ov.querySelector("#loY").onclick=()=>{close();finish()};ov.querySelector("#loN").focus()});
+})();
+</script>
+<style>
+#app{position:fixed;inset:0;z-index:9999;overflow:auto;background:linear-gradient(160deg,var(--bg1),#f7f6fb 35%,var(--bg2))}
+#app header,#app main{display:block!important}
+#app nav button[aria-current=page]{color:#fff}
+#app .hero{margin-bottom:20px}#app h2{margin:0 0 14px}
+.bt{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;font-weight:600;opacity:0;transition:.25s;z-index:10001;pointer-events:none}.bt.show{opacity:1}
+.pl{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.it{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fcfbff;transition:transform .25s,box-shadow .25s}.it:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(60,30,120,.12)}.it.out{opacity:.6}
+.tg{font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--ok-bg);color:var(--ok);white-space:nowrap}.tg.low{background:var(--warn-bg);color:var(--warn)}.tg.out{background:var(--bad-bg);color:var(--bad)}
+.in{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;width:100%}
+.bill{position:fixed;inset:0;background:rgba(20,10,40,.55);display:grid;place-items:center;z-index:10002}.bill>div{background:#fff;border-radius:20px;padding:24px;width:340px;max-width:92vw;animation:rise .3s both}
+</style>
+<script>
+/* ---------- OWNER + CUSTOMER APPS, shared with Admin ----------
+   Shared store S (saved in localStorage, synced across tabs): pub = menu shown to customers, reqs = owner updates waiting for admin, orders = customer orders.
+   Demo owner: owner / Owner@2026   Demo customer: customer@bytzo.com / Customer@2026 */
+(function(){
+window.OWNERS=[{"r":"Saffron & Sprout Kitchen","u":"saffronsprout","h":"a0e2c53f3621f4d64cfc0b4792b4e9d41b4804c3aab48e467215c79519a0263a"},{"r":"Copper Kitchen","u":"copperkitchen","h":"39402795c8a93321278086f8cdcc2ef0e95cbf067d2fbe16b88ab030bc1e4787"},{"r":"Malabar Khansaama","u":"malabarkhansaama","h":"22546281659e32bc66dbf48335eff9cccff5cf3b5597583c0e4a22745388b6d3"},{"r":"Amma Hotel","u":"ammahotel","h":"8fc9795d8f0226fbb9d4a485d65d47ab93b521eac9da371389564eb0b0e6ff6b"},{"r":"Viceroy Restaurant","u":"viceroyrestaurant","h":"1cf9e20a7b9e5516218d861c5dadf77e206be4b22f08174fe92496ef543e2903"},{"r":"Almount Relax Inn","u":"almountrelaxinn","h":"e185e0e13fb3743b56241ac35b092aaeed15463a587e6528c6c2c5023ed04b1f"},{"r":"Heritage Restaurant","u":"heritagerestaurant","h":"6dc404873f7ae7d945caddbe46543e6ab5a6058a7ec46dcbba0133cbc9b99576"},{"r":"White House Restaurant","u":"whitehouserestaurant","h":"a74260c3447962a5ec64945c40ade9ca699fac2eeca7db7f8f7adc52e1f244a7"},{"r":"Hotel Ambassador","u":"hotelambassador","h":"4739a6fc3f253a8eddfe678f9df6fadb18e3a6fe2c7f15648531e29c54eca9f0"},{"r":"Omar Cafe","u":"omarcafe","h":"ceb2f2c8a80b1c3734a9a0c6b8ffe87fc0ebaff7132588ee2cd4657ff5729ce8"},{"r":"Cafe Green","u":"cafegreen","h":"a2772fb9845584ea764ce3cb377ef1b372c2cea0729756033aaa6066c7f95cc5"},{"r":"Cafe Story","u":"cafestory","h":"f6ffbb4c5386c4a453688293dcd50e330e54b91b47218ac2402b95372b2124ab"},{"r":"Tea Bar Cafe","u":"teabarcafe","h":"c3af6b4cdd590eb0a8d4460846a5a0c4e3d52afbffc8eaaaaf269c7e8d77b187"},{"r":"Bravo Cafe Coffee","u":"bravocafecoffee","h":"e38b7d7b8295d8f79bf0890c92eb26a946515e550d27b326a5e3bc8a224fe55d"},{"r":"The Walnut Cakes","u":"thewalnutcakes","h":"56ceb0594de10b23ae8a62737fcc0f38fb212eed5f7ea2fe2e26f34c158d6c1d"},{"r":"Orix Bakers","u":"orixbakers","h":"f0d58811f9a0603e61c215004e7b64e031d3a04c2aa2d7b9ae0a37b0555b18c5"},{"r":"Opus Bakes","u":"opusbakes","h":"f59959800083a729124fe763ed04a35b0dda2335cda6f003145103f92483550b"},{"r":"Hazel Bakes","u":"hazelbakes","h":"45c2ca96cdb3067602ab9bcef77aac3749a1f48cde4d3cc9468a6f86a9001021"},{"r":"Blue Berry Bake","u":"blueberrybake","h":"c8a743eb1b2dbd6e06618ad92f5961b1e6260421e84d3f55d59e585aaccb78e7"},{"r":"Saroj Bakery & Coolbar","u":"sarojbakerycoolbar","h":"0438944f171e34ce8f40459edb0c8187a16da7b2f1e3c19055607439a313fe16"},{"r":"Kissa","u":"kissa","h":"ca6fc6aef98f8cb5bef29ff309626e385f193620574788695cbddbbe21d97e4b"},{"r":"ChickenStory","u":"chickenstory","h":"9c4b1ac391f659a0b82d4c5a92c9a94dc0f96cc44fe045413b4d0e3e4cb7a61c"},{"r":"Momo Lush","u":"momolush","h":"462feb9868a7a2e4caa6508a950a2e02502f6fd8b0869953e51ab30c04333200"},{"r":"Yummy Fried Chicken","u":"yummyfriedchicken","h":"15d5eed72ba4dddc722d5710ded11754586beb2b78bbe8c20c53fcfdd107712c"},{"r":"Pizza Bite","u":"pizzabite","h":"48665f28cc55cfe2ba4fe469e18e7295abea1a07322f62e528625a1930aca027"},{"r":"Mount View Fast Food","u":"mountviewfastfood","h":"1ada40f8c5a5eb120f9685b8afcd7019ad2b3e4ea578760b2cb3c2aeaff1b924"},{"r":"Biriyani Souk","u":"biriyanisouk","h":"4ef42a5e684b517bf282864c2bfa6dbbe83b09cd39e6199f1701a9216d31ed4a"},{"r":"Biryani Hub","u":"biryanihub","h":"3be7e179483e69fb6ce8e238cd7677edc7f6d8e1ed6e7d369ac1b615c8a08831"},{"r":"Juicy Thamarassery","u":"juicythamarassery","h":"20261f81fa75bf23b0069360f6c7d834494e5f90066d83cf64e215dcadf224bb"},{"r":"Chembum Mandhum","u":"chembummandhum","h":"90b80887f703a43c000ce21b89214a8646dd0e8930bcc9a212ff09ce78467f1c"},{"r":"Gelato Cafe","u":"gelatocafe","h":"0387b7d19f3e106ae8115736ef15d693f1939b24255b7a09959075caf2dc9cf6"}];
+const MORE="Cafe Story=White Sauce Pasta 150,Chicken Pasta 180,Waffles 120,Cappuccino 90,Brownie with Ice Cream 130\nTea Bar Cafe=Masala Tea 20,Green Tea 30,Cappuccino 90,Chicken Sandwich 100,French Fries 80\nBravo Cafe Coffee=Espresso 70,Cappuccino 100,Cafe Latte 100,Mocha 120,Cold Coffee 100\nThe Walnut Cakes=Chocolate Pastry 60,Brownie 70,Chocolate Truffle Cake (500g) 450,Black Forest Cake (500g) 400,Cupcake 40\nOrix Bakers=Chicken Puff 25,Egg Puff 20,Veg Puff 20,Chicken Roll 30,Cream Bun 25\nOpus Bakes=Chocolate Donut 50,Croissant 70,Chocolate Brownie 70,Cupcake 40,Chocolate Pastry 60\nHazel Bakes=Red Velvet Pastry 70,Chocolate Cake Slice 60,Brownie 70,Donut 50,Cheesecake Slice 100\nBlue Berry Bake=Blueberry Muffin 60,Blueberry Cheesecake 120,Chocolate Cupcake 40,Brownie 70,Chocolate Pastry 60\nSaroj Bakery & Coolbar=Chicken Puff 25,Egg Puff 20,Samosa 15,Fresh Lime 30,Chocolate Milkshake 100\nKissa=Chicken Sandwich 100,Loaded Fries 120,Chicken Burger 120,Mojito 80,Milkshake 100\nChickenStory=Crispy Chicken Burger 120,Chicken Popcorn 100,Chicken Strips 120,Hot Wings 130,Fried Chicken Bucket 300\nMomo Lush=Veg Momos 80,Chicken Momos 100,Fried Momos 110,Peri Peri Momos 120,Cheese Momos 130\nYummy Fried Chicken=2 Piece Fried Chicken 120,Chicken Burger 120,Chicken Popcorn 100,Chicken Strips 120,Family Chicken Bucket 350\nPizza Bite=Margherita Pizza 120,Chicken Pizza 180,BBQ Chicken Pizza 200,Cheese Burst Pizza 220,Garlic Bread 90\nMount View Fast Food=Chicken Fried Rice 150,Egg Fried Rice 120,Chilli Chicken 180,Chicken Noodles 150,Chicken 65 180\nBiriyani Souk=Chicken Dum Biryani 150,Beef Biryani 180,Egg Biryani 120,Ghee Rice 100,Chicken 65 180\nBiryani Hub=Chicken Dum Biryani 150,Beef Biryani 180,Egg Biryani 120,Chicken Fried Rice 150,Chicken Fry 160\nJuicy Thamarassery=Watermelon Juice 50,Mango Juice 70,Pomegranate Juice 90,Avocado Shake 100,Tender Coconut Shake 100,Mixed Fruit Juice 80\nChembum Mandhum=Puttu and Kadala Curry 60,Appam and Curry 70,Kerala Meals 90,Kappa and Fish Curry 100,Pathiri and Chicken Curry 120\nGelato Cafe=Single Scoop Ice Cream 50,Double Scoop Ice Cream 90,Chocolate Milkshake 120,Brownie with Ice Cream 130,Waffle with Ice Cream 150,Falooda 100".split("\n");
+MORE.forEach(l=>{const[r,t]=l.split("=");if(!state.restaurants.some(x=>x.name===r))state.restaurants.push({name:r,meta:"Listed on FoodSpot \u2022 prices estimated*",open:true});t.split(",").forEach(q=>{const i=q.lastIndexOf(" "),p=+q.slice(i+1);state.menu.push({name:q.slice(0,i),desc:r,rest:r,priceTxt:money(p)+"*",price:p,on:true})})});
+let REST="Saffron & Sprout Kitchen";const K="bz_sync";
+let S={pub:{},reqs:[],orders:[]},user=null,tab="";
+try{const x=JSON.parse(localStorage.getItem(K)||"null");if(x)S=x}catch(e){}
+state.menu.filter(m=>m.on).forEach(m=>{const k=m.rest+"|"+m.name;if(!S.pub[k])S.pub[k]={rest:m.rest,name:m.name,price:m.price,qty:20,out:false}});
+if(!S.orders.length)S.orders=state.orders.filter(o=>o.rest===REST).map(o=>({id:o.id,cust:o.cust,rest:o.rest,items:o.items,total:o.total,pay:o.pay,status:o.status,imp:1}));
+S.pay=S.pay||[];S.riders=S.riders||state.riders.map(r=>Object.assign({},r));S.asg=S.asg||{};state.orders.forEach(o=>{if(o.rider&&!S.asg[o.id])S.asg[o.id]=o.rider});
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};save();
+const A=()=>$("#app"),gone=i=>i.out||i.qty<=0;
+function bt(m){let t=$("#bt");if(!t){t=document.createElement("div");t.id="bt";t.className="bt";document.body.appendChild(t)}t.textContent=m;t.classList.add("show");clearTimeout(bt.t);bt.t=setTimeout(()=>t.classList.remove("show"),2400)}
+const tag=i=>gone(i)?'<span class="tg out">Sold out</span>':i.qty<=5?`<span class="tg low">Only ${i.qty} left</span>`:`<span class="tg">${i.qty} available</span>`;
+const hero=(h,p)=>`<div class="hero"><div class="fx"><span class="orb o1"></span><span class="orb o2"></span><span class="food f1">\u{1F35B}</span><span class="food f2">\u{1F354}</span><span class="food f3">\u{1F957}</span><span class="food f4">\u{1F355}</span><div class="road"></div><span class="rider">\u{1F6F5}</span></div><div><h1>${h}</h1><p>${p}</p></div></div>`;
+const mine=()=>S.orders.filter(o=>o.rest===REST);
+const rd=o=>{const r=(S.riders||[]).find(x=>x.id===(S.asg||{})[o.id]);return r?`<span class="tg" style="background:var(--purple-soft);color:var(--purple)">\u{1F6F5} ${esc(r.name)} \u00b7 ${esc(r.phone)}</span>`:""};
+const due=()=>mine().filter(o=>o.status==="done"&&!o.payout);
+function payoutPanel(){const d=due(),amt=d.reduce((a,o)=>a+o.total,0),P=(S.pay||[]).filter(p=>p.rest===REST).slice().reverse();
+ return `<div class="panel" style="margin-bottom:20px"><h2>Payout from Bytzo</h2><div class="row"><div class="t"><b>${money(amt)} pending to be paid to you</b><br><small>${d.length} completed order${d.length===1?"":"s"} not yet settled</small></div><button class="btn lime" data-preq ${d.length?"":"disabled"}>Request payment</button></div>`+P.map(p=>`<div class="row"><div class="t"><b>${money(p.amount)}</b> \u00b7 ${p.orders.length} order${p.orders.length===1?"":"s"}<br><small>Requested ${esc(p.at)}${p.paidAt?" \u00b7 Paid "+esc(p.paidAt):""}</small></div><span class="tg ${p.st==="paid"?"":"low"}">${p.st==="paid"?"Paid by admin":"Waiting for admin"}</span></div>`).join("")+"</div>"}
+window.payView=function(){const L=(S.pay||[]).slice().reverse();return `<div class="panel full"><h2>Owner payment requests</h2>`+(L.length?L.map(p=>`<div class="row"><div class="t"><b>${esc(p.rest)}</b> \u00b7 ${money(p.amount)}<br><small>${esc(p.orders.join(", "))} \u00b7 requested ${esc(p.at)}${p.paidAt?" \u00b7 paid "+esc(p.paidAt):""}</small></div><span class="tg ${p.st==="paid"?"":"low"}">${p.st==="paid"?"Paid":"Pending"}</span>${p.st==="pending"?`<button class="btn sm lime" data-pp="${p.id}">Mark as paid</button>`:""}</div>`).join(""):"<p>No payment requests yet.</p>")+"</div>"};
+function oDel(){return hero("Delivery partners","Riders assigned by the admin. Check the name and phone when a rider arrives to collect an order.")+`<div class="panel"><h2>Riders</h2>`+S.riders.map(r=>{const ord=r.order&&S.orders.find(o=>o.id===r.order);return `<div class="row"><span class="avatar">${esc(r.name.split(" ").map(w=>w[0]).join("").slice(0,2))}</span><div class="t"><b>${esc(r.name)}</b> \u00b7 ${esc(r.id)}<br><small>${esc(r.phone)}${ord?" \u00b7 carrying "+esc(ord.id)+" ("+esc(ord.rest)+")":""}</small></div><span class="tg ${r.status==="available"?"":r.status==="offline"?"out":"low"}">${r.status[0].toUpperCase()+r.status.slice(1)}</span></div>`}).join("")+`</div><div class="panel" style="margin-top:20px"><h2>Your orders and their riders</h2>`+(mine().filter(o=>S.asg[o.id]).map(o=>`<div class="row"><div class="t"><b>${esc(o.id)} \u00b7 ${esc(o.cust)}</b></div>${rd(o)}<span class="tg">${STATUS[o.status]||o.status}</span></div>`).join("")||"<p>No rider assigned to your orders yet. The admin assigns one.</p>")+"</div>"}
+const stat=(i,n,l,c)=>`<div class="stat ${c||""}"><div class="dot">${i}</div><div><b>${n}</b><span>${l}</span></div></div>`;
+function oOrders(){const L=mine();
+ return hero("Your kitchen.","New orders arrive here live. Accept, cook and mark them ready.")+`<div class="stats">${stat("\u{1F514}",L.filter(o=>o.status==="new").length,"New orders","on")}${stat("\u{1F373}",L.filter(o=>o.status==="prep").length,"Preparing")}${stat("\u20B9",money(L.filter(o=>o.status!=="cancel").reduce((a,o)=>a+o.total,0)),"Earnings","done")}</div><div class="panel" style="margin-top:20px"><h2>Orders</h2>`+(L.length?L.map(o=>`<div class="row"><div class="t"><b>${esc(o.id)} \u00b7 ${esc(o.cust)}</b><br><small>${esc(o.lines||o.items+" items")} \u00b7 ${money(o.total)}</small></div>${rd(o)}<span class="tg ${o.status==="new"?"low":""}">${STATUS[o.status]||o.status}</span>${o.status==="new"?`<button class="btn sm lime" data-oa="${o.id}|prep">Accept</button>`:o.status==="prep"?`<button class="btn sm" data-oa="${o.id}|done">Mark ready</button>`:""}</div>`).join(""):"<p>No orders yet.</p>")+"</div>"}
+function oMenu(){const L=Object.values(S.pub).filter(i=>i.rest===REST),p=S.reqs.filter(r=>r.rest===REST&&r.st==="pending").length;
+ return hero("Menu & stock","Update quantity or mark a dish out of food. The admin is notified and approves it for the customer home page.")+`<div class="panel"><h2>Add new food item</h2><div style="display:flex;gap:10px;flex-wrap:wrap"><input class="in" id="nn" placeholder="Food name" style="flex:2 1 180px"><input class="in" id="np" type="number" min="1" placeholder="Price \u20B9" style="flex:1 1 100px"><input class="in" id="nq" type="number" min="1" placeholder="Quantity" style="flex:1 1 100px"><button class="btn lime" id="nadd">Send to admin</button></div>${p?`<p>\u23F3 ${p} update${p>1?"s":""} waiting for admin approval.</p>`:""}</div><div class="panel" style="margin-top:20px"><h2>Your items</h2><div class="pl">`+L.map(i=>{const k=esc(i.rest+"|"+i.name);return `<div class="it ${gone(i)?"out":""}"><b>${esc(i.name)}</b> <small>${money(i.price)}</small><div style="margin:8px 0">${tag(i)}</div><div style="display:flex;gap:8px"><input class="in" type="number" min="0" value="${i.qty}"><button class="btn sm" data-su="${k}">Update qty</button></div><button class="btn sm ${i.out?"lime":"danger"}" style="margin-top:8px;width:100%" data-ot="${k}">${i.out?"Back in stock":"Mark out of food"}</button></div>`}).join("")+"</div></div>"}
+function oPay(){const L=mine().filter(o=>o.status!=="cancel"),paid=o=>o.pay!=="Cash on Delivery"||o.status==="done",sum=a=>money(a.reduce((x,o)=>x+o.total,0));
+ return hero("Payments & bills","See what is paid, what is pending, and generate a bill for any order.")+payoutPanel()+`<div class="stats">${stat("\u2713",sum(L.filter(paid)),"Received","done")}${stat("\u23F3",sum(L.filter(o=>!paid(o))),"Pending (cash on delivery)")}</div><div class="panel" style="margin-top:20px"><h2>Payments</h2>`+L.map(o=>`<div class="row"><div class="t"><b>${esc(o.id)} \u00b7 ${esc(o.cust)}</b><br><small>${esc(o.pay)} \u00b7 ${money(o.total)}</small></div><span class="tg ${paid(o)?"":"low"}">${paid(o)?"Paid":"Pending"}</span><button class="btn sm ghost" data-bill="${o.id}">Generate bill</button></div>`).join("")+"</div>"}
+function bill(id){const o=S.orders.find(x=>x.id===id);if(!o)return;const sub=Math.round(o.total/1.05*100)/100,m=document.createElement("div");m.className="bill";
+ m.innerHTML=`<div><h2 style="margin:0">Bytzo</h2><p style="margin:2px 0 12px;color:var(--muted)">${esc(REST)}<br>Bill ${esc(o.id)} \u00b7 ${new Date().toLocaleDateString("en-IN")}</p><p><b>${esc(o.cust)}</b><br>${esc(o.lines||o.items+" items")}</p><hr><p>Subtotal ${money(sub)}<br>GST (5%) ${money(o.total-sub)}</p><h3>Total ${money(o.total)}</h3><p>Paid via ${esc(o.pay)}</p><button class="btn" style="width:100%">Close</button></div>`;
+ m.onclick=e=>{if(e.target===m||e.target.tagName==="BUTTON")m.remove()};document.body.appendChild(m)}
+function cView(){const g={};Object.values(S.pub).forEach(i=>(g[i.rest]=g[i.rest]||[]).push(i));
+ return hero("Hungry, "+esc((user.name||"").split(" ")[0])+"?","Fresh menus from local restaurants. Availability updates live.")+Object.entries(g).map(([r,L])=>`<div class="panel" style="margin-bottom:20px"><h2>${esc(r)}</h2><div class="pl">`+L.map(i=>`<div class="it ${gone(i)?"out":""}"><b>${esc(i.name)}</b><div style="margin:6px 0">${money(i.price)} ${tag(i)}</div><button class="btn sm lime" ${gone(i)?"disabled":""} data-buy="${esc(i.rest+"|"+i.name)}">${gone(i)?"Out of food":"Order 1"}</button></div>`).join("")+"</div></div>").join("")}
+function apply(r){const k=r.rest+"|"+r.name;
+ if(r.type==="add"){S.pub[k]={rest:r.rest,name:r.name,price:r.price,qty:r.qty,out:false};state.menu.push({name:r.name,desc:r.rest,rest:r.rest,priceTxt:money(r.price),price:r.price,on:true})}
+ else if(S.pub[k]){const i=S.pub[k];if(r.type==="qty")i.qty=r.qty;if(r.type==="out")i.out=true;if(r.type==="in"){i.out=false;if(!i.qty)i.qty=r.qty||10}
+  const m=state.menu.find(x=>x.rest===r.rest&&x.name===r.name);if(m)m.on=!gone(i)}}
+window.reqView=function(){const T={add:r=>"New item \u00b7 "+money(r.price)+" \u00b7 qty "+r.qty,qty:r=>"Quantity \u2192 "+r.qty,out:()=>"Marked OUT OF FOOD",in:()=>"Back in stock"};
+ return `<div class="panel full"><h2>Owner stock updates</h2>`+(S.reqs.length?S.reqs.slice().reverse().map(r=>`<div class="row"><div class="t"><b>${esc(r.name)}</b> \u00b7 ${esc(r.rest)}<br><small>${T[r.type](r)} \u00b7 ${r.at}</small></div><span class="tg ${r.st==="pending"?"low":r.st==="ok"?"":"out"}">${r.st==="pending"?"Pending":r.st==="ok"?"Published":"Rejected"}</span>${r.st==="pending"?`<button class="btn sm lime" data-ra="${r.id}|ok">Approve & publish</button><button class="btn sm danger" data-ra="${r.id}|no">Reject</button>`:""}</div>`).join(""):"<p>No updates yet. Owner updates appear here.</p>")+"</div>"};
+function draw(){if(!user||!A())return;const o=user.role==="owner";
+ A().querySelectorAll("[data-tb]").forEach(b=>b.toggleAttribute("aria-current",b.dataset.tb===tab)&&b.setAttribute("aria-current","page"));
+ $("#ap").innerHTML=o?{"Orders":oOrders,"Menu & Stock":oMenu,"Payments & Bills":oPay,"Delivery":oDel}[tab]():cView();hdrSync()}
+function hdrSync(){const ol=S.orders.filter(x=>x.rest===REST&&x.status==="new"),bn=$("#obN");
+ if(bn){bn.hidden=!ol.length;bn.textContent=ol.length;$("#ontl").innerHTML=ol.length?ol.map(x=>`<button class="nti" data-tb="Orders"><span class="d"></span><span><b>New order ${esc(x.id)}</b><small>${esc(x.cust)} \u00b7 ${money(x.total)}</small></span></button>`).join(""):'<div class="nt-empty">No new orders</div>'}
+ const b=$("#onav [aria-current]"),ind=$("#oind");if(b&&ind){ind.style.width=b.offsetWidth+"px";ind.style.height=b.offsetHeight+"px";ind.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`;requestAnimationFrame(()=>ind.classList.add("ready"))}}
+function req(d){S.reqs.push(Object.assign({id:"R"+Date.now(),rest:REST,st:"pending",at:nowT()},d));save();bt("Sent to admin for approval");draw()}
+function buy(k){const i=S.pub[k];if(!i||gone(i))return;i.qty--;const id="BZ-"+(Math.max(1042,...S.orders.map(o=>parseInt(String(o.id).slice(3))||0))+1);
+ S.orders.unshift({id,cust:user.name||"Customer",rest:i.rest,items:1,lines:i.name+" \u00d71",total:Math.round(i.price*1.05),pay:"UPI",status:"new"});save();bt("Order "+id+" placed. "+i.rest+" has been notified.");draw()}
+const hdr=u=>{const o=u.role==="owner",ini=(u.name||"U").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+ return `<header><div class="wrap"><div class="bar"><div class="logo" role="img" aria-label="Bytzo"><span class="lg lg-b"></span><span class="lg lg-f"></span><span class="lg lg-t"></span></div><span class="tag">${o?"OWNER":"CUSTOMER"}</span><nav id="onav">${o?'<span class="ind" id="oind"></span>'+["Orders","Menu & Stock","Payments & Bills","Delivery"].map(t=>`<button data-tb="${esc(t)}">${esc(t)}</button>`).join(""):""}</nav></div><div class="who"><span style="flex:1"></span><span class="whobox"><span class="avatar">${esc(ini)}</span>${esc(u.name||"")} (Signed in)</span>${o?'<div class="nt-tools"><button class="bell" id="obell" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><b id="obN" hidden>0</b></button><div class="ntp" id="ontp" hidden><div class="ntp-h"><b>New orders</b></div><div id="ontl"></div></div></div>':""}<button class="btn sm logout" id="apOut" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path class="arr" d="M16 17l5-5-5-5M21 12H9"/></svg>Log out</button></div></div></header>`};
+window.openApp=function(u){user=u;if(u.rest)REST=u.rest;const o=u.role==="owner";tab=o?"Orders":"Home";const a=document.createElement("div");a.id="app";
+ a.innerHTML=`<header><div class="wrap bar"><div class="logo">Bytzo<i>.</i></div><span class="tag">${o?"Owner \u00b7 "+esc(REST):"Customer"}</span><nav>${o?["Orders","Menu & Stock","Payments & Bills"].map(t=>`<button data-tb="${esc(t)}">${esc(t)}</button>`).join(""):""}</nav><button class="btn sm logout" id="apOut">Log out</button></div></header><main class="wrap"><div id="ap" style="margin:24px 0 48px"></div></main>`;
+ a.querySelector("header").outerHTML=hdr(u);document.body.appendChild(a);draw()};
+document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let b;
+ const pn=$("#ontp");if(pn&&!g("#obell")&&!g("#ontp"))pn.hidden=true;
+ if(g("#obell")){pn.hidden=!pn.hidden;return}
+ if(b=g("[data-tb]")){tab=b.dataset.tb;if(pn)pn.hidden=true;draw();return}
+ if(b=g("[data-oa]")){const[id,v]=b.dataset.oa.split("|"),o=S.orders.find(x=>x.id===id);if(o){o.status=v;save();bt("Order "+id+" \u2192 "+STATUS[v]);draw()}return}
+ if(g("[data-preq]")){const d=due();if(!d.length)return;const p={id:"P"+Date.now(),rest:REST,orders:d.map(o=>o.id),amount:d.reduce((a,o)=>a+o.total,0),st:"pending",at:nowT()};d.forEach(o=>o.payout=p.id);S.pay.push(p);save();bt("Payment request sent to admin");draw();return}
+ if(b=g("[data-pp]")){const p=S.pay.find(x=>x.id===b.dataset.pp);if(p){p.st="paid";p.paidAt=nowT();save();toast("Marked as paid to "+p.rest);render()}return}
+ if(b=g("[data-bill]")){bill(b.dataset.bill);return}
+ if(b=g("[data-buy]")){buy(b.dataset.buy);return}
+ if(g("#nadd")){const n=$("#nn").value.trim(),p=+$("#np").value,q=+$("#nq").value;if(!n||p<1||q<1){bt("Enter name, price and quantity");return}req({type:"add",name:n,price:p,qty:q});return}
+ if(b=g("[data-su]")){const q=+b.parentNode.querySelector("input").value,i=S.pub[b.dataset.su];if(i&&q>=0)req({type:"qty",name:i.name,qty:q});return}
+ if(b=g("[data-ot]")){const i=S.pub[b.dataset.ot];if(i)req({type:i.out?"in":"out",name:i.name,qty:i.qty||10});return}
+ if(b=g("[data-ra]")){const[id,v]=b.dataset.ra.split("|"),r=S.reqs.find(x=>x.id===id);if(r){r.st=v;if(v==="ok")apply(r);save();toast(v==="ok"?"Published to customer home page":"Update rejected");render()}return}
+ if(g("#apOut")){user=null;A().remove();setAuth(false)}});
+let seen=new Set(S.orders.map(o=>o.id)),sig=JSON.stringify(S),lp=S.reqs.filter(r=>r.st==="pending").length;
+setInterval(()=>{try{const x=JSON.parse(localStorage.getItem(K)||"null");if(x)S=x}catch(e){}
+ const adm=!user&&!document.body.classList.contains("locked");
+ if(user&&user.role==="owner")S.orders.forEach(o=>{if(!seen.has(o.id)&&o.rest===REST)bt("\u{1F514} New order "+o.id+" from "+o.cust)});
+ (S.pay||[]).forEach(p=>{if(!user||user.role!=="owner"||p.rest!==REST)return;if(p.st==="pending")seen.add("pp"+p.id);else if(seen.delete("pp"+p.id))bt("\u{1F4B0} Payment of "+money(p.amount)+" received")});
+ S.orders.forEach(o=>seen.add(o.id));
+ if(adm){S.riders=state.riders.map(r=>Object.assign({},r));state.orders.forEach(x=>{if(x.rider)S.asg[x.id]=x.rider;const o=S.orders.find(y=>y.id===x.id);if(o&&(x.status==="way"||x.status==="done")&&o.status!==x.status)o.status=x.status});
+  S.orders.filter(o=>!o.imp).forEach(o=>{o.imp=1;if(!state.orders.some(x=>x.id===o.id))window.bytzoNewOrder({id:o.id,cust:o.cust,rest:o.rest,items:o.items,total:o.total,pay:o.pay})});save();
+  const p=S.reqs.filter(r=>r.st==="pending").length;if(p>lp)toast("New stock update from an owner");lp=p;const pp=(S.pay||[]).filter(q=>q.st==="pending").length;if(pp>(window.lpp||0))toast("New payment request from an owner");window.lpp=pp}
+ const s=JSON.stringify(S);if(s!==sig){sig=s;if(user)draw();else if(adm&&state.tab==="Requests")render()}},1500);
+const pv=document.createElement("div");pv.style.display="none";
+})();
+</script>
+<script>
+/* ---------- OTP VERIFICATION FOR NEW MEMBERS (phone or email) ----------
+   Demo mode: the code is shown on screen because this page has no server.
+   Real use: inside send(), call your SMS/email provider, e.g. POST /otp/send {channel,target}, and check the code on the server. */
+window.verifyOtp=function(em,ph){return new Promise(res=>{
+ let ch="phone",code="",left=0,exp=0,tries=0,tm;
+ const ov=document.createElement("div");ov.className="bill";ov.style.zIndex=10003;
+ const mask=()=>ch==="phone"?"+91 "+ph.slice(0,2)+"XXXXXX"+ph.slice(-2):em.replace(/^(.).*(@.*)$/,"$1***$2");
+ function paint(){ov.innerHTML=`<div style="text-align:center"><h2 style="margin:0 0 6px">Verify your account</h2><p style="color:var(--muted);margin:0 0 14px">Choose where to get your 6-digit code.</p><div style="display:flex;gap:8px;margin-bottom:14px"><button class="btn sm ${ch==="phone"?"":"ghost"}" data-c="phone" style="flex:1">Phone</button><button class="btn sm ${ch==="email"?"":"ghost"}" data-c="email" style="flex:1">Email</button></div><p style="margin:0 0 10px">Code sent to <b>${esc(mask())}</b></p><div class="tg low" style="display:block;margin-bottom:12px;padding:8px;border-radius:12px;white-space:normal">Demo mode: your code is <b style="font-size:16px;letter-spacing:3px">${code}</b></div><input class="in" id="otI" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code" style="text-align:center;font-size:22px;letter-spacing:6px"><p id="otE" style="color:var(--bad);min-height:20px;margin:6px 0"></p><button class="btn" id="otV" style="width:100%">Verify and create account</button><div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm ghost" id="otR" style="flex:1" disabled>Resend in ${left}s</button><button class="btn sm ghost" id="otC" style="flex:1">Cancel</button></div></div>`;$("#otI").focus()}
+ function send(){code=String(100000+Math.floor(Math.random()*900000));left=30;exp=Date.now()+300000;tries=0;paint();clearInterval(tm);
+  tm=setInterval(()=>{left--;const b=$("#otR");if(b){b.disabled=left>0;b.textContent=left>0?"Resend in "+left+"s":"Resend code"}if(left<=0)clearInterval(tm)},1000)}
+ function done(v){clearInterval(tm);ov.remove();res(v)}
+ function check(){const v=($("#otI").value||"").trim();
+  if(Date.now()>exp){send();$("#otE").textContent="Code expired. A new code was sent.";return}
+  if(v===code)return done(true);
+  tries++;if(tries>=5){send();$("#otE").textContent="Too many wrong tries. A new code was sent."}else $("#otE").textContent="Wrong code. Please try again."}
+ ov.addEventListener("click",e=>{const t=e.target;
+  if(t.dataset.c&&t.dataset.c!==ch){ch=t.dataset.c;send()}
+  else if(t.id==="otC"||t===ov)done(false);
+  else if(t.id==="otR"&&left<=0)send();
+  else if(t.id==="otV")check()});
+ ov.addEventListener("keydown",e=>{if(e.key==="Enter")check();if(e.key==="Escape")done(false)});
+ document.body.appendChild(ov);send()})};
+</script>
+<style>
+.lpromo{margin-top:22px;max-width:560px;display:grid;gap:14px}
+.lpr-s{position:relative;height:96px;border-radius:18px;overflow:hidden;background:linear-gradient(110deg,rgba(124,58,237,.55),rgba(132,226,43,.28));border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);animation:rise .7s .9s both}
+.lpr-s>div{position:absolute;inset:0;display:flex;align-items:center;gap:14px;padding:0 18px;color:#fff;opacity:0;transform:translateX(40px);transition:opacity .6s,transform .6s}
+.lpr-s>div.on{opacity:1;transform:none}
+.lpr-s em,.lpr-st em{font-style:normal;animation:lbob 2.4s ease-in-out infinite}.lpr-s em{font-size:38px}
+.lpr-s b{display:block;font-size:18px}.lpr-s small{color:#e4d9ff;font-size:13px}
+.lpr-s code{margin-left:auto;margin-right:6px;background:var(--lime);color:#173300;font-weight:800;padding:6px 12px;border-radius:99px;font-size:12px;animation:lpulse 1.8s infinite}
+.lpr-d{position:absolute;bottom:8px;right:14px;display:flex;gap:5px}.lpr-d i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35);transition:.3s}.lpr-d i.on{width:18px;background:var(--lime)}
+.lpr-m{overflow:hidden;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);padding:9px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);animation:rise .7s 1s both}
+.lpr-m div{display:inline-flex;white-space:nowrap;gap:28px;color:#d8ccff;font-weight:600;font-size:13px;animation:lmq 40s linear infinite}
+.lpr-st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lpr-st>div{text-align:center;color:#fff;padding:12px 8px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);opacity:0;animation:rise .7s both}
+.lpr-st>div:nth-child(1){animation-delay:1.1s}.lpr-st>div:nth-child(2){animation-delay:1.25s}.lpr-st>div:nth-child(3){animation-delay:1.4s}
+.lpr-st em{display:block;font-size:26px}.lpr-st>div:nth-child(2) em{animation-delay:-.8s}.lpr-st>div:nth-child(3) em{animation-delay:-1.6s}
+.lpr-st small{color:#cfc3ee;font-size:12px}
+@keyframes lbob{50%{transform:translateY(-6px) rotate(-6deg)}}
+@keyframes lpulse{0%{box-shadow:0 0 0 0 rgba(132,226,43,.55)}70%,100%{box-shadow:0 0 0 10px rgba(132,226,43,0)}}
+@keyframes lmq{to{transform:translateX(-50%)}}
+</style>
+<script>
+/* ---------- SIGN-IN PAGE: offers, restaurant ticker and steps (customer view) ---------- */
+(function(){const h=document.querySelector(".lchips");if(!h)return;
+ const S=[["\u{1F381}","Free delivery on your first order","New members only","FIRST"],["\u{1F35B}","Kerala meals from \u20B980","Amma Hotel, Heritage and more","MEALS"],["\u{1F964}","20% off on shakes and juices","Cafes and juice bars near you","SHAKE20"],["\u{1F6F5}","Hot food in about 25 minutes","Live rider tracking on every order","LIVE"]];
+ const n=state.restaurants.map(r=>r.name),mq=n.concat(n).map(x=>"<span>\u{1F37D}\uFE0F "+esc(x)+"</span>").join("");
+ const el=document.createElement("div");el.className="lpromo";
+ el.innerHTML=`<div class="lpr-s">${S.map((s,i)=>`<div class="${i?"":"on"}"><em>${s[0]}</em><span><b>${s[1]}</b><small>${s[2]}</small></span><code>${s[3]}</code></div>`).join("")}<span class="lpr-d">${S.map((s,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</span></div><div class="lpr-m"><div>${mq}</div></div><div class="lpr-st"><div><em>\u{1F373}</em><b>Order</b><br><small>Pick a dish</small></div><div><em>\u{1F468}\u200D\u{1F373}</em><b>Cook</b><br><small>Fresh kitchen</small></div><div><em>\u{1F6F5}</em><b>Deliver</b><br><small>To your door</small></div></div>`;
+ h.after(el);let k=0;
+ setInterval(()=>{const a=el.querySelectorAll(".lpr-s>div"),d=el.querySelectorAll(".lpr-d i");a[k].classList.remove("on");d[k].classList.remove("on");k=(k+1)%a.length;a[k].classList.add("on");d[k].classList.add("on")},3500);
+ setInterval(()=>{const r=document.querySelector(".lroles");el.style.display=r&&r.dataset.r==="customer"?"":"none"},500)})();
+</script>
 </body>
 </html>
